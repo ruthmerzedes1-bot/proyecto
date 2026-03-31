@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Pizarra de Mickey</title>
+    <style>
+        :root {
+            --rojo: #E60012;
+            --azul: #0046AD;
+            --amarillo: #FFD700;
+            --blanco: #FFFFFF;
+            --barra: #C0CA33; 
+        }
+
+        body {
+            background-color: var(--azul);
+            font-family: 'Comic Sans MS', cursive;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        #contenedor {
+            background: var(--blanco);
+            padding: 20px;
+            border-radius: 30px;
+            border: 10px solid var(--amarillo);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .toolbar {
+            background-color: var(--barra);
+            display: flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 15px 15px 0 0;
+            gap: 5px;
+            border: 2px solid #333;
+            margin: 0 auto;
+        }
+
+        .color-box { width: 22px; height: 22px; border: 1px solid #000; cursor: pointer; }
+
+        .mickey-img { width: 150px; margin-bottom: 10px; }
+
+        .pizarra {
+            position: relative;
+            width: 280px; height: 280px;
+            margin: 0 auto 15px auto;
+            background-color: #FFF;
+            border: 5px solid #333;
+            border-top: none;
+            border-radius: 0 0 15px 15px;
+        }
+
+        .guia {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 200px; color: rgba(0,0,0,0.05);
+            font-weight: bold; pointer-events: none;
+        }
+
+        canvas { position: absolute; top: 0; left: 0; cursor: crosshair; touch-action: none; }
+
+        .btn {
+            padding: 12px 25px; font-size: 1.1rem; font-weight: bold;
+            border: none; border-radius: 50px; cursor: pointer;
+            margin: 5px; color: white;
+        }
+
+        .btn-listo { background-color: var(--rojo); }
+
+        /* NUEVO DISEÑO DE CAJA DE AYUDA */
+        #caja-ayuda {
+            display: none;
+            background: #F0F4FF;
+            padding: 20px;
+            border-radius: 20px;
+            border: 4px solid var(--azul);
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .texto-ayuda {
+            color: #002D6E;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div id="contenedor">
+    <div id="pantalla-juego">
+        <img src="img/Mickey_Mouse_29.webp" class="mickey-img">
+        <p>¡Usa tus colores para calcar la <b>L</b>!</p>
+
+        <div class="toolbar" style="max-width: 280px;">
+            <div class="color-box" style="background:red" onclick="cambiarColor('red')"></div>
+            <div class="color-box" style="background:yellow" onclick="cambiarColor('yellow')"></div>
+            <div class="color-box" style="background:blue" onclick="cambiarColor('blue')"></div>
+            <div class="color-box" style="background:green" onclick="cambiarColor('green')"></div>
+            <div class="color-box" style="background:black" onclick="cambiarColor('black')"></div>
+            <div style="flex-grow: 1;"></div>
+            <div style="background: #D32F2F; color: white; padding: 2px 8px; border-radius: 5px; cursor: pointer;" onclick="limpiar()">X</div>
+        </div>
+
+        <div class="pizarra">
+            <div class="guia">L</div>
+            <canvas id="canvas" width="280" height="280"></canvas>
+        </div>
+
+        <button class="btn btn-listo" onclick="validar()">REVISAR TRAZO</button>
+    </div>
+
+    <div id="pantalla-resultado" style="display:none;">
+        <img src="img/images.jfif" id="img-resultado" class="mickey-img">
+        
+        <div id="caja-ayuda">
+            <p class="texto-ayuda">
+                <b>¡Aviso para mamá o papá!</b> 📝<br><br>
+                Mickey notó que los trazos no siguieron la guía. Es importante <b>visitar a un médico</b> para que nos ayude a que tu mano sea más fuerte y tus dibujos sean más fáciles de hacer.
+            </p>
+        </div>
+
+        <h2 id="msg-bien" style="color: #2E7D32;"></h2>
+        <button class="btn" style="background:#555;" onclick="location.reload()">VOLVER A INTENTAR</button>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let dibujando = false;
+    let ok = 0; let mal = 0;
+
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'black';
+
+    function cambiarColor(c) { ctx.strokeStyle = c; }
+    function puntoL(x, y) {
+        const v = (x > 80 && x < 130 && y > 40 && y < 240);
+        const h = (y > 180 && y < 240 && x > 85 && x < 200);
+        return v || h;
+    }
+
+    canvas.addEventListener('mousedown', () => dibujando = true);
+    window.addEventListener('mouseup', () => { dibujando = false; ctx.beginPath(); });
+    canvas.addEventListener('mousemove', dibujar);
+    canvas.addEventListener('touchstart', (e) => { dibujando = true; e.preventDefault(); });
+    canvas.addEventListener('touchend', () => { dibujando = false; ctx.beginPath(); });
+    canvas.addEventListener('touchmove', dibujar);
+
+    function dibujar(e) {
+        if (!dibujando) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+        const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+        ctx.lineTo(x, y); ctx.stroke();
+        if (puntoL(x, y)) ok++; else mal++;
+    }
+
+    function limpiar() { ctx.clearRect(0, 0, canvas.width, canvas.height); ok = 0; mal = 0; }
+
+    function validar() {
+        if ((ok + mal) < 15) return;
+        document.getElementById('pantalla-juego').style.display = 'none';
+        document.getElementById('pantalla-resultado').style.display = 'block';
+        
+        if (mal > (ok * 0.35)) {
+            document.getElementById('img-resultado').src = "img/images.jfif";
+            document.getElementById('caja-ayuda').style.display = "block";
+        } else {
+            document.getElementById('img-resultado').src = "img/Mickey_Mouse_29.webp";
+            document.getElementById('msg-bien').innerText = "¡Muy buen trazo!";
+        }
+    }
+</script>
+
+</body>
+</html>

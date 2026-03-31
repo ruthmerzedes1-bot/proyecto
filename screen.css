@@ -1,0 +1,101 @@
+:root {
+    --celeste: #87CEEB;
+    --amarillo: #FFD700;
+    --rojo: #FF4500;
+    --blanco: #FFFFFF;
+}
+
+body {
+    background-color: var(--celeste);
+    font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+#welcome-screen {
+    text-align: center;
+    background: var(--blanco);
+    padding: 30px;
+    border-radius: 30px;
+    border: 8px solid var(--amarillo);
+    max-width: 500px;
+    box-shadow: 0 10px 0px rgba(0,0,0,0.1);
+}
+
+.titulo-rojo { color: var(--rojo); }
+
+.char-img {
+    width: 150px;
+    height: auto;
+    margin: 10px;
+    transition: transform 0.3s;
+}
+
+.char-small { width: 120px; }
+.char-mini { width: 100px; }
+
+input[type="text"] {
+    padding: 15px;
+    border-radius: 50px;
+    border: 3px solid var(--celeste);
+    font-size: 1.2rem;
+    text-align: center;
+    width: 80%;
+    margin: 20px 0;
+}
+
+.btn-magic {
+    background-color: var(--rojo);
+    color: white;
+    padding: 15px 40px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #b33000;
+}
+
+.btn-verde { background-color: #4CAF50; box-shadow: 0 5px 0 #2E7D32; }
+.btn-reintentar { background-color: var(--amarillo); color: #333; box-shadow: 0 5px 0 #b89b00; }
+
+#game-screen { display: none; text-align: center; }
+
+.bubble {
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    border: 4px solid var(--amarillo);
+    font-size: 1.2rem;
+}
+
+#emoji-display {
+    font-size: 5rem;
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    border: 5px solid var(--blanco);
+    margin: 20px;
+}
+
+.msg-exito { color: #2E7D32; display: none; animation: bounce 0.5s infinite alternate; }
+.msg-error { color: var(--rojo); display: none; animation: bounce 0.5s infinite alternate; }
+
+@keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-5px); }
+}
+
+#game-over-screen {
+    display: none;
+    text-align: center;
+    background: white;
+    padding: 40px;
+    border-radius: 30px;
+    border: 8px solid var(--rojo);
+    position: fixed;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
